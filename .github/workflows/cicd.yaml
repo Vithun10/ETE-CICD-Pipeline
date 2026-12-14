@@ -21,13 +21,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Docker image
-        shell: pwsh
+        shell: powershell
         run: |
           docker build -t "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$env:IMAGE_TAG" .\app
           docker tag "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$env:IMAGE_TAG" "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:latest"
 
       - name: Test application container
-        shell: pwsh
+        shell: powershell
         run: |
           docker run -d --name cats-vs-dogs-ci-test -p 18082:80 "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$env:IMAGE_TAG"
 
@@ -45,7 +45,7 @@ jobs:
           }
 
       - name: Login to Docker Hub
-        shell: pwsh
+        shell: powershell
         run: |
           $env:DOCKERHUB_TOKEN | docker login --username $env:DOCKERHUB_USERNAME --password-stdin
         env:
@@ -53,13 +53,13 @@ jobs:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Push Docker images
-        shell: pwsh
+        shell: powershell
         run: |
           docker push "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$env:IMAGE_TAG"
           docker push "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:latest"
 
       - name: Deploy to Kubernetes
-        shell: pwsh
+        shell: powershell
         run: |
           kubectl set image deployment/cats-vs-dogs-deployment cats-vs-dogs="${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$env:IMAGE_TAG"
           kubectl rollout status deployment/cats-vs-dogs-deployment --timeout=180s
